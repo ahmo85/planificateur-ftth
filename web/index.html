@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificateur FTTH</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Planificateur FTTH</h1>
+    <div id="lieux" role="group" aria-label="Lieu étudié">
+      <button type="button" data-lieu="mahdia">Mahdia entière</button>
+      <button type="button" data-lieu="quartier">Un quartier</button>
+    </div>
+    <p id="resume" role="status">Chargement…</p>
+  </header>
+
+  <form id="reglages">
+    <div class="champs">
+      <label>Logements par boîte
+        <select name="capacite_pbo"><option>4</option><option>8</option><option>16</option></select></label>
+      <label>Logements par port GPON
+        <select name="partage_total"><option>32</option><option>64</option><option>128</option></select></label>
+      <label>Distance max. à la boîte (m)<input name="distance_max" type="number" min="20" max="500" step="any"></label>
+      <label>Distance du central (km)<input name="distance_central_km" type="number" min="0" max="40" step="any"></label>
+      <label>Tranchée neuve (DT/m)<input name="prix_tranchee" type="number" min="0" step="any"></label>
+      <label>Conduite existante (DT/m)<input name="prix_conduite" type="number" min="0" step="any"></label>
+    </div>
+    <details>
+      <summary>Autres réglages et prix</summary>
+      <div class="champs" id="autres"></div>
+    </details>
+    <button type="submit" id="calculer">Calculer</button>
+    <p id="message" role="status"></p>
+  </form>
+
+  <section>
+    <h2>Données réelles</h2>
+    <p class="etat" id="etat-conduites"></p>
+    <div class="exports">
+      <button type="button" id="import-conduites">Importer des conduites (GeoJSON)</button>
+      <button type="button" id="oublier-conduites" hidden>Revenir à l'hypothèse</button>
+      <button type="button" id="import-prix">Importer les prix (CSV)</button>
+      <button type="button" id="export-prix">Modèle de prix (CSV)</button>
+    </div>
+    <input type="file" id="fichier-conduites" accept=".geojson,.json" hidden>
+    <input type="file" id="fichier-prix" accept=".csv" hidden>
+    <p class="retour" id="retour-donnees" role="status"></p>
+  </section>
+
+  <section id="resultats" hidden>
+    <h2>Scénarios</h2>
+    <div id="scenarios" role="radiogroup" aria-label="Scénario affiché"></div>
+    <p id="avis"></p>
+
+    <h2>Signal au client le plus loin</h2>
+    <div id="optique"></div>
+
+    <h2>Devis</h2>
+    <table id="devis">
+      <thead><tr><th>Article</th><th>Quantité</th><th>Total (DT)</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th colspan="2">Total</th><td id="total"></td></tr></tfoot>
+    </table>
+    <p class="note">Les prix proposés au départ sont des exemples. Mettez vos vrais tarifs avant d'utiliser ce devis.</p>
+
+    <h2>Livrables</h2>
+    <button type="button" id="dossier" class="principal">Dossier technique (PDF)</button>
+    <div class="exports">
+      <button type="button" id="export-devis">Devis (CSV)</button>
+      <button type="button" id="export-boites">Boîtes (CSV)</button>
+      <button type="button" id="export-plan">Plan (GeoJSON)</button>
+    </div>
+    <p class="retour" id="retour-dossier" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Études enregistrées</h2>
+    <form id="enregistrer" hidden>
+      <label>Nom de l'étude<input name="nom" maxlength="80" required autocomplete="off"></label>
+      <button type="submit">Enregistrer</button>
+    </form>
+    <p class="retour" id="retour-etudes" role="status"></p>
+    <ul id="etudes"></ul>
+  </section>
+</aside>
+
+<main>
+  <div id="carte"></div>
+  <button type="button" id="autre-zone">Étudier la zone affichée</button>
+  <ul id="legende">
+    <li><i class="trait tranchee"></i>Tranchée neuve</li>
+    <li><i class="trait conduite"></i><span id="nom-conduite">Conduite supposée</span></li>
+    <li><i class="trait lien"></i>Maison et sa boîte</li>
+    <li><i class="rond"></i>Boîte (PBO), visible en zoomant</li>
+    <li><b class="mini sr">SR</b>Sous-répartiteur d'une zone</li>
+    <li><b class="mini arrivee">A</b><span id="nom-arrivee">Arrivée de la fibre, à déplacer</span></li>
+  </ul>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
